@@ -1,27 +1,38 @@
-=== Conzent - Cookie Banner - Conzent CMP - Google CMP & IAB TCF Certified ===
-Contributors: conzent
-Donate link: https://conzent.net/ 
-Tags: GDPR, CCPA, cookie notice, DSGVO, cookie consent, cookie banner, eu cookie law, conzent, eprivacy, gdpr consent
-Requires at least: 5.0.0
-Tested up to: 6.8.1
-Requires PHP: 5.6
-Stable tag: 1.0.11
+=== GetConzent CMP — Cookie Banner & Consent Management ===
+Contributors: getonzent_cmp, conzent
+Donate link: https://getconzent.com/
+Tags: GDPR, CCPA, cookie consent, cookie banner, conzent
+Requires at least: 5.8
+Tested up to: 7.1.2
+Requires PHP: 7.4
+Stable tag: 2.2.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-Easily set up cookie banner or cookie notice and cookie policy page for GDPR (DSGVO, RGPD) compliance. Also supports CCPA/CPRA and other major global laws.
+GDPR, CCPA & ePrivacy cookie banner with IAB TCF v2.4 and Google CMP support. Self-hosted (OCI) or Cloud.
 
 == Description ==
 
-Conzent CMP WordPress Cookie Banner and Cookie Policy generator. IAB/TCF and Google CMP Certified - Comply with the major data protection laws (GDPR, ePrivacy, CCPA, LGPD, etc.)
+GetConzent CMP is a WordPress cookie banner and cookie policy generator. IAB/TCF and Google CMP certified — comply with major data protection laws (GDPR, ePrivacy, CCPA, LGPD, etc.).
 
-== 3rd. party services == 
-When using the Conzent CMP Plugin you will communicate with our backend, where you will need to create an account. Its also here that you will make all layout, text and color changes. All your settings are placed in 2 seperate JSON files, that our script reads. That script uses your settings and configuration to handle the consent banner.
-We do not send or recieve any personal information. the only thing we send is your domain name and the Website key that you enter in the plugin.
-You can find our website here https://conzent.net and the privacy policy here: https://conzent.net/privacy/
+== 3rd Party Services ==
 
-We also make it easy for you to use Google Tag Manager. So the only thing you need to do is to copy the GTM-xxxxxx tag from your GTM Container and we insert the same script as Google would on your website. It cannot get any easier. Also we load GTM as soon as possible so that consent is secure.
-For google see their website here https://tagmanager.google.com and their privacy policy here https://policies.google.com/privacy?gl=DK&hl=en-US
+This plugin connects to an external service to load the consent banner, to verify your website key, and to fetch the website key automatically after activation.
+
+**Conzent Cloud (default):**
+By default, the plugin communicates with the Conzent Cloud application at https://app.getconzent.com
+- Banner script loaded from: https://app.getconzent.com/c/consent.js
+- Website verification API: https://app.getconzent.com/api/v1/verify
+- Automatic setup API: https://app.getconzent.com/api/v1/plugin/claim
+- Website: https://getconzent.com
+- Terms of Service: https://getconzent.com/terms/
+- Privacy Policy: https://getconzent.com/privacy/
+
+**Automatic setup:**
+When the plugin has no website key, it sends your site's domain, the plugin version and a random one-time token to the automatic setup API. Until setup completes, the site publishes that token at https://your-domain/?conzent_claim=1 so the Conzent server can confirm that the plugin runs on that domain. No personal data, user data or page content is sent. Automatic setup only works for a site that already exists in your Conzent account; it never creates anything. Define CONZENT_AUTO_SETUP as false in wp-config.php to switch it off.
+
+**Self-Hosted (OCI):**
+If you operate a self-hosted Conzent OCI instance, you can configure the Server URL in the plugin settings to point to your own server. In this case, all communication occurs with your own infrastructure.
 
 == Key Features == 
 
@@ -39,13 +50,7 @@ For google see their website here https://tagmanager.google.com and their privac
 
 – **Auto-translation**: Auto-translate the banner in 30+ languages as per the user’s browser language.
 
-– **Integration with Conzent Web App**: Free connection with Conzent web app to access advanced features (cookie scan, consent log, etc.) and manage all settings from the web app account.
-
-
-
-== Additional Features == 
-
-
+– **Integration with Conzent Web App**: Free connection with the Conzent web app to access advanced features (cookie scan, consent log, etc.) and manage all settings from your web app account.
 
 
 == The Conzent GDPR Cookie Consent Plugin Uses The Following Cookie Only ==
@@ -73,7 +78,7 @@ Access the following features by subscribing to a premium plan (Single, Pro, or 
 &#9989; **Enhanced scanning capacity**: Our tool can scan up to 8,000 pages in a single scan.
 &#9989; **GDPR/US laws template**: Offer opt-in consent banner for GDPR and opt-out banner for US privacy laws such as CCPA/CPRA.
 &#9989; **Global Privacy Control**: Respect the user’s GPC setting if enabled.
-&#9989; **TCF v2.2 integration**: We seamlessly integrate with TCF v2.2, the IAB Europe Consent Framework for Publishers. Our registered CMP ID is 401.
+&#9989; **TCF v2.4 integration**: We seamlessly integrate with TCF v2.4 (and v2.2 / v2.3), the IAB Europe Consent Framework for Publishers. Our registered CMP ID is 401.
 &#9989; **Advanced customization**: Customize your banner with advanced design options such as custom CSS to suit your brand's identity.
 &#9989; **Popup layout**: Add a cookie notification in the form of a ‘Popup’. 
 &#9989; **Geo-targeting banner**: Target your cookie banner based on location, including GDPR banner for Worldwide, EU & UK, and Other countries, as well as CCPA/CPRA banner for Worldwide, United States, and Other countries. 
@@ -105,18 +110,18 @@ Note: If you connect your site to the Conzent web app, you have to replace the s
 A cookie notice, also known as a cookie banner, is a message informing visitors about the site's use of cookies. It typically explains what cookies are, why they are used, and how they affect user privacy. It often includes options for users to consent to or manage cookie preferences, ensuring compliance with privacy laws like the GDPR and CCPA. The goal is to provide transparency and allow users to make informed decisions about their data.
 
 = Do visitors now have to accept/refuse cookies in order to use websites? =
-No, Only the ‘Necessary’ cookies will be loaded until the user gives consent. 
+No. Only the ‘Necessary’ cookies will be loaded until the user gives consent.
 
 = Does this plugin stop cookies from being stored? =
 Visitors can reject the category of cookies they don't want to be installed. In such cases, all cookies in that category will be blocked for the user.
 
-But if another plugin adds scripts or places a cookie, we have no control. We have no way of knowing what plugins you use or how they work, so blocking/deleting cookies on a WordPress website/blog might possibly/probably break your site. Larger websites with substantial budgets may well invest in such technology, but this plugin aims to help you provide a certain level of compliance without taking drastic action.
+But if another plugin adds scripts or places a cookie, we have no control. We have no way of knowing what plugins you use or how they work, so blocking or deleting cookies on a WordPress website may break your site. Larger websites with substantial budgets may well invest in such technology, but this plugin aims to help you provide a certain level of compliance without taking drastic action.
 
 = Does this plugin guarantee that I comply with GDPR? =
 This plugin can be used to comply with the cookie consent requirements of major data privacy laws such as the GDPR. However, you need to assess your website's use of cookies to confirm that it aligns with GDPR guidelines. If you are seeking specialist legal advice regarding your website, we suggest that you consult a lawyer to understand how you can achieve full GDPR compliance.
 
 = What is GDPR? =
-GDPR, or the General Data Protection Regulation is a comprehensive data protection law in the EU aimed at safeguarding EU individuals' privacy and regulating how organizations handle their personal data. It is also known as DatenSchutz-Grundverordnung or DSGVO in German.
+GDPR, or the General Data Protection Regulation, is a comprehensive data protection law in the EU aimed at safeguarding EU individuals' privacy and regulating how organizations handle their personal data. It is also known as DatenSchutz-Grundverordnung or DSGVO in German.
 
 = What is CCPA? =
 CCPA is the California Consumer Privacy Act, a law granting California residents more control over their personal information held by businesses. Businesses must be transparent, offer opt-out options, and ensure data security.
@@ -137,6 +142,12 @@ Yes, you can export a log of all user cookie consent and preferences related to 
 
 = Can the plugin help me generate a GDPR-compliant cookie policy? =
 Yes, we provide an easy wizard to customize and generate a GDPR-compliant cookie policy based on your scanned site cookies.
+
+= How does automatic setup work? =
+After activation the plugin asks Conzent for the website key of your domain. To prove that the plugin really runs on your site, it publishes a random one-time token at https://your-domain/?conzent_claim=1 and the Conzent server reads it back before answering. The site must exist in your Conzent account, but the order does not matter: if it does not exist yet, the plugin keeps checking (every 5 minutes for the first hour, every 30 minutes for the rest of the day, then hourly) and configures itself once the site is there. A notice in WordPress admin tells you what it is waiting for. Installs that already hold a website key are never touched.
+
+= Can I turn automatic setup off? =
+Yes. Define CONZENT_AUTO_SETUP as false in wp-config.php, or enter a website key by hand on the settings page. Self-hosted installs can pin their server with CONZENT_SERVER_URL in wp-config.php so automatic setup talks to the right server from the first request.
 
 == Installation ==
 
@@ -162,12 +173,17 @@ Alternatively, you can upload the zip using the FTP application. Extract the zip
 
 = To connect the plugin to the Conzent web app: =
 
+– Create the site in your Conzent account first (General, then Sites).
 
-– After activating the plugin, it will automatically verify domain and setup adavanced setting from web app account.
+– After activation the plugin asks Conzent for the website key of your domain. If the site exists in your account, nothing else is needed and the banner is live within minutes.
+
+– Otherwise the plugin shows a notice and keeps checking on its own: create the site in Conzent and the plugin configures itself within minutes. Retry now on the settings page skips the wait, and you can always enter the website key by hand.
+
+– Automation tools (MainWP, ManageWP, WP-CLI) can install and activate the plugin on many sites in one go; each site picks up its own key. Under WP-CLI, `wp plugin activate getconzent_wp` returns with the result, and `wp conzent status` shows the state.
 
 = Plugin updates =
 
-Every time we update the plugin, you will see a notification on the installed plugins page. You can directly update the plugin from the WordPress dashboard. We recommend keeping the plugin updated to avail new functionalities and security features.
+Every time we update the plugin, you will see a notification on the installed plugins page. You can directly update the plugin from the WordPress dashboard. We recommend keeping the plugin updated to benefit from new functionality and security features.
 
 
 == Screenshots ==
@@ -176,6 +192,62 @@ Every time we update the plugin, you will see a notification on the installed pl
 
 
 == Changelog ==
+
+= 2.2.4 =
+* The loader tag now carries data-no-optimize, data-no-defer, data-cfasync="false" and nowprocket, so LiteSpeed Cache, WP Rocket and Cloudflare Rocket Loader leave it where it is. An optimizer that delayed, deferred or combined the loader set the Consent Mode defaults after the Google tags it exists to gate, and Google Tag Assistant reported "A tag read consent state before a default was set"
+* Optimizers that still combine external scripts need an explicit exclusion for consent.js; Compliance → Diagnostics in the Conzent app now names the optimizer and the setting
+* The loader tag carries data-plugin="wordpress/<version>", so Compliance → Diagnostics can tell whether the site runs the current plugin release
+
+= 2.2.3 =
+* Republished 2.2.2 so WordPress offers the update to every site. No code changes.
+
+= 2.2.2 =
+* Fixed: page builders work again. The consent script is no longer printed while you edit with Divi, Elementor, Beaver Builder, Bricks, Oxygen, Breakdance, WPBakery, Brizy, Thrive, Avada, Zion or SiteOrigin, nor in the Customizer preview. These builders edit on the front end, where the script used to load and hold the builder's own scripts
+* The script is printed for visitors on the public site only: never in the dashboard, on the login page, in feeds, embeds, REST, AJAX or cron requests
+* A builder address only switches the script off for someone logged in who may edit content, so a link with a builder parameter cannot turn consent management off for a visitor
+* New filter `getconzent_cmp_should_load` to keep the script off a page of your own or to add a builder the plugin does not know
+
+= 2.2.1 =
+* Automatic setup never gives up: a site created in Conzent after the plugin was installed, or un-suspended later, is picked up on the next check without anyone clicking anything (every 5 minutes for the first hour, every 30 minutes for the rest of the day, then hourly)
+* Clearing the website key on the settings page starts automatic setup again; only a key typed in by hand switches it off
+
+= 2.2.0 =
+* Automatic setup: a site that already exists in your Conzent account receives its website key after activation without anyone opening the settings page. The plugin proves it runs on the domain by publishing a one-time token that the Conzent server reads back
+* Existing installs with a website key are not changed
+* CONZENT_SERVER_URL in wp-config.php pins the server for self-hosted installs; CONZENT_AUTO_SETUP set to false switches automatic setup off
+* WP-CLI commands `wp conzent claim` and `wp conzent status`
+* The settings page shows when and how the site was configured and keeps the manual override
+* Fixed: the activation check consumed the output buffer for every plugin's activation, not only this one
+
+= 2.1.0 =
+* The plugin now prints a single script tag instead of two. The Google Consent Mode defaults moved inside the loader, which sets them itself before any Google tag can initialise
+* The loader is no longer async, so the IAB TCF API is available before ad tags ask for it. Ad tags that found no CMP previously fell back to non-personalised ads
+* Consent Mode defaults now follow a renamed GTM dataLayer, which the previous inline block could not do
+
+= 2.0.9 =
+* WordPress 7.0+ compatibility
+* Google Site kit Support
+
+= 2.0.8 =
+* Fixed Google Consent Mode defaults being ignored when another plugin or the theme loaded a Google tag first
+* Consent Mode defaults are now set inline at the very top of <head>, before any other script
+
+= 2.0.7 =
+* Fixed Plugin URI to valid URL
+* Fixed grammar and typos in readme
+* Added plugin owner to Contributors list
+
+= 2.0.6 =
+* Fixed text domain to match plugin slug
+* Prefixed all global functions and constants per WordPress coding standards
+* Scripts now use wp_enqueue_script instead of direct output
+* Reduced tags to 5, shortened short description
+
+= 2.0.0 =
+* Improved security: proper input sanitization on all fields
+* Improved API verification with timeout handling
+* WordPress 6.9.0 compatibility
+* Requires PHP 7.4+
 
 = 1.0.12 =
 * WordPress 6.8.1 compatibility
@@ -218,6 +290,30 @@ Every time we update the plugin, you will see a notification on the installed pl
 * First public release.
 
 == Upgrade Notice ==
+
+= 2.2.4 =
+Keeps LiteSpeed Cache, WP Rocket and Cloudflare Rocket Loader from delaying or combining the consent script, which made Google Tag Assistant report "A tag read consent state before a default was set". Update if you use a page optimizer.
+
+= 2.2.3 =
+Fixes page builders (Divi, Elementor and others) that stopped working while the consent script loaded in the editor. Same code as 2.2.2, which many sites were never offered.
+
+= 2.2.2 =
+Fixes page builders (Divi, Elementor and others) that stopped working while the consent script loaded in the editor. Update if you edit with a page builder.
+
+= 2.2.1 =
+Automatic setup keeps checking until the site exists in Conzent, so install first and create the site later works. Existing installs with a key are not changed.
+
+= 2.2.0 =
+Automatic setup: sites that already exist in Conzent receive their website key without visiting the settings page. Existing installs with a key are not changed.
+
+= 2.0.7 =
+Review feedback fixes: valid Plugin URI, grammar corrections, contributor list updated.
+
+= 2.0.6 =
+WordPress plugin check compliance fixes: prefixed globals, proper script enqueuing, text domain alignment.
+
+= 2.0.0 =
+Major security update. Improved input sanitization, API verification with timeout handling, and PHP 7.4+ requirement. All users should update.
 
 = 1.0.2 =
 

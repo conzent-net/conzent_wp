@@ -8,7 +8,7 @@ const categoryMap = {
     performance: 'functional',
     marketing: 'marketing',
 };
-const gskEnabled = typeof _cnzGsk !== 'undefined' && _cnzGsk ? _cnzGsk : false;
+const gskEnabled = typeof _gcGsk !== 'undefined' && _gcGsk ? _gcGsk : false;
 var _cnz = window.conzent;
 
 const _accessConzentCookie = (name) => {
@@ -52,8 +52,13 @@ function _consentExists(cookieName){
 function _checkCookieCat(field){
 
 	var _preferences_val = _accessConzentCookie("conzentConsentPrefs"),
+	 _preferences_item;
 
-	 _preferences_item = JSON.parse(_preferences_val);
+	 try {
+		_preferences_item = JSON.parse(_preferences_val);
+	 } catch (e) {
+		_preferences_item = null;
+	 }
 
 	 if(_preferences_item){
 
@@ -100,10 +105,10 @@ window.addEventListener("load", function() {
 	var conzent_id = _accessConzentCookie('conzent_id');
 	if(document.querySelector("#conzentId")){
 		if(conzent_id){
-			document.querySelector("#conzentId").innerHTML = conzent_id;
+			document.querySelector("#conzentId").textContent = conzent_id;
 		}
 		else{
-			document.querySelector("#conzentId").innerHTML = "Not found";
+			document.querySelector("#conzentId").textContent = "Not found";
 		}
 	}
 	

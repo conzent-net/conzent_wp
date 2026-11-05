@@ -18,7 +18,7 @@
 	color: #656565;
 	max-height: 60px;
 }
-.cnz-btn,.cnz-btn-normal{
+.gc-btn,.gc-btn-normal{
 	font-style: normal;
 	font-weight: 600;
 	font-size: 16px;
@@ -32,7 +32,7 @@
 	text-decoration:none;
 }
 
-.cnz-btn-normal{
+.gc-btn-normal{
 	
 	color: #FFF;
 	background: #555;
@@ -42,11 +42,11 @@
 	font-weight:normal;
 	border-radius:6px;
 }
-.cnz-btn:hover,.cnz-btn-normal:hover{
+.gc-btn:hover,.gc-btn-normal:hover{
 	color: #FFF;
 	background: #000;
 	border: 1px solid #000;
 	text-decoration:none;
 }
-.cnz-success{color:#22b573;padding:10px;margin-bottom:10px;}
-.cnz-error{color:#e92121;padding:10px;margin-bottom:10px;}
+.gc-success{color:#22b573;padding:10px;margin-bottom:10px;}
+.gc-error{color:#e92121;padding:10px;margin-bottom:10px;}
