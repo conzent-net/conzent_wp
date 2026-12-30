@@ -6,9 +6,9 @@
  * Plugin Name: GetConzent CMP — Cookie Banner & Consent Management
  * Plugin URI: https://getconzent.com/
  * Description: GDPR, CCPA & ePrivacy compliant cookie banner. IAB TCF v2.4 (2.2 + 2.3) and Google CMP Certified. Supports self-hosted (OCI) and Conzent Cloud.
- * Version: 2.2.4
+ * Version: 2.2.6
  * Requires at least: 5.8
- * Tested up to: 7.1.2
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  * Author: Conzent ApS
  * Author URI: https://getconzent.com/about/
@@ -22,12 +22,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GETCONZENT_CMP_PLUGIN_VERSION', '2.2.4' );
+define( 'GETCONZENT_CMP_PLUGIN_VERSION', '2.2.6' );
 define( 'GETCONZENT_CMP_PLUGIN_FILE', __FILE__ );
 define( 'GETCONZENT_CMP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GETCONZENT_CMP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once GETCONZENT_CMP_PLUGIN_DIR . 'includes/request-guard.php';
+require_once GETCONZENT_CMP_PLUGIN_DIR . 'includes/consent-default.php';
 
 /**
  * True when wp-config.php pins the server with CONZENT_SERVER_URL. Automation
@@ -254,11 +255,16 @@ function getconzent_cmp_enqueue_frontend(): void {
 /**
  * Print the consent loader at the very top of <head>.
  *
- * One tag is all that is needed: consent.js issues the Google Consent Mode
- * `consent default` command itself, and because the tag is parser-blocking that
- * command runs before the browser reaches any script below it. An inline stub
- * alongside it would be redundant -- and worse than the loader's own push, which
- * honours a renamed GTM dataLayer via data-dl instead of hardcoding `dataLayer`.
+ * consent.js issues the Google Consent Mode `consent default` command itself, and
+ * because the tag is parser-blocking that command runs before the browser reaches
+ * any script below it. The same default is printed inline right before the tag,
+ * for the page view where consent.js cannot be fetched: Google's tags would then
+ * start with no consent state at all. See includes/consent-default.php.
+ *
+ * A site that renamed its GTM dataLayer (GTM's &l=) names it with a filter, which
+ * sets both the inline default and the loader's data-dl:
+ *
+ *     add_filter( 'getconzent_cmp_data_layer', function () { return 'myLayer'; } );
  *
  * This is deliberately NOT enqueued, because position in <head> still decides
  * whether the defaults count. Google discards a `consent default` that arrives
@@ -288,7 +294,21 @@ function getconzent_cmp_print_loader(): void {
 		return;
 	}
 
-	$src = getconzent_cmp_get_server_url() . '/c/consent.js';
+	$src        = getconzent_cmp_get_server_url() . '/c/consent.js';
+	$data_layer = getconzent_cmp_clean_data_layer( apply_filters( 'getconzent_cmp_data_layer', 'dataLayer' ) );
+
+	// WordPress's own printer, so a Content-Security-Policy plugin can add its
+	// nonce through the wp_inline_script_attributes filter. The attributes are
+	// the loader's, below: an optimizer must not delay this one either.
+	wp_print_inline_script_tag(
+		getconzent_cmp_consent_default_js( $data_layer ),
+		array(
+			'data-no-optimize' => '1',
+			'data-no-defer'    => '1',
+			'data-cfasync'     => 'false',
+			'nowprocket'       => true,
+		)
+	);
 
 	// phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedScript -- must print inline at a guaranteed position; see docblock.
 	// The extra attributes ask the common page optimizers to leave this tag
@@ -300,7 +320,9 @@ function getconzent_cmp_print_loader(): void {
 	// reports "A tag read consent state before a default was set".
 	// data-plugin names this plugin build, so Compliance → Diagnostics in the
 	// Conzent app can tell whether the site runs the current release.
-	echo '<script src="' . esc_url( $src ) . '" data-key="' . esc_attr( $key ) . '" data-plugin="wordpress/' . esc_attr( GETCONZENT_CMP_PLUGIN_VERSION ) . '" data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket></script>' . "\n";
+	$dl_attr = 'dataLayer' === $data_layer ? '' : ' data-dl="' . esc_attr( $data_layer ) . '"';
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $dl_attr is escaped on the line above.
+	echo '<script src="' . esc_url( $src ) . '" data-key="' . esc_attr( $key ) . '"' . $dl_attr . ' data-plugin="wordpress/' . esc_attr( GETCONZENT_CMP_PLUGIN_VERSION ) . '" data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket></script>' . "\n";
 	// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedScript
 }
 

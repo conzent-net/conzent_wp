@@ -3,9 +3,9 @@ Contributors: getonzent_cmp, conzent
 Donate link: https://getconzent.com/
 Tags: GDPR, CCPA, cookie consent, cookie banner, conzent
 Requires at least: 5.8
-Tested up to: 7.1.2
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.4
+Stable tag: 2.2.6
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -77,8 +77,7 @@ Access the following features by subscribing to a premium plan (Single, Pro, or 
 &#9989; **Increased pageviews limit**: Increase your pageviews limit, extending from 100,000 to unlimited.
 &#9989; **Enhanced scanning capacity**: Our tool can scan up to 8,000 pages in a single scan.
 &#9989; **GDPR/US laws template**: Offer opt-in consent banner for GDPR and opt-out banner for US privacy laws such as CCPA/CPRA.
-&#9989; **Global Privacy Control**: Respect the user’s GPC setting if enabled.
-&#9989; **TCF v2.4 integration**: We seamlessly integrate with TCF v2.4 (and v2.2 / v2.3), the IAB Europe Consent Framework for Publishers. Our registered CMP ID is 401.
+&#9989; **TCF v2.4 integration**: We seamlessly integrate with TCF v2.4 (and v2.2 / v2.3), the IAB Europe Consent Framework for Publishers. Our registered CMP ID is 446.
 &#9989; **Advanced customization**: Customize your banner with advanced design options such as custom CSS to suit your brand's identity.
 &#9989; **Popup layout**: Add a cookie notification in the form of a ‘Popup’. 
 &#9989; **Geo-targeting banner**: Target your cookie banner based on location, including GDPR banner for Worldwide, EU & UK, and Other countries, as well as CCPA/CPRA banner for Worldwide, United States, and Other countries. 
@@ -193,6 +192,16 @@ Every time we update the plugin, you will see a notification on the installed pl
 
 == Changelog ==
 
+= 2.2.6 =
+* Fixed: plugins that ask the WP Consent API got "yes" for every category on a page view without a click, also from a visitor who had refused or not yet chosen. The consent type is now set on every page view, and a stored choice is passed on again
+* A visitor who is not shown the banner, and is therefore granted consent, is now reported as such to the WP Consent API
+
+= 2.2.5 =
+* Google's Consent Mode default ("denied") is now also set in the page itself, right before the consent script. When the consent script cannot be fetched (an outage, or a network that blocks it), Google's tags now start as denied instead of with no consent state at all. Other third-party scripts and embeds are not covered by this
+* New filter `getconzent_cmp_data_layer` for sites that renamed their Google Tag Manager data layer
+* With a strict Content-Security-Policy, the new inline script needs your nonce (WordPress filter `wp_inline_script_attributes`) or its hash. Without either the browser skips it and everything works as in 2.2.4
+* The visitor's choice is passed on to the WP Consent API also when the consent script loads after the page's own scripts
+
 = 2.2.4 =
 * The loader tag now carries data-no-optimize, data-no-defer, data-cfasync="false" and nowprocket, so LiteSpeed Cache, WP Rocket and Cloudflare Rocket Loader leave it where it is. An optimizer that delayed, deferred or combined the loader set the Consent Mode defaults after the Google tags it exists to gate, and Google Tag Assistant reported "A tag read consent state before a default was set"
 * Optimizers that still combine external scripts need an explicit exclusion for consent.js; Compliance → Diagnostics in the Conzent app now names the optimizer and the setting
@@ -290,6 +299,12 @@ Every time we update the plugin, you will see a notification on the installed pl
 * First public release.
 
 == Upgrade Notice ==
+
+= 2.2.6 =
+Fixes the WP Consent API reporting consent for visitors who refused or had not chosen. Update if you use the WP Consent API or Site Kit, and clear your page cache.
+
+= 2.2.5 =
+Google's tags now start as "denied" even when the consent script cannot be fetched. Clear your page cache after the update.
 
 = 2.2.4 =
 Keeps LiteSpeed Cache, WP Rocket and Cloudflare Rocket Loader from delaying or combining the consent script, which made Google Tag Assistant report "A tag read consent state before a default was set". Update if you use a page optimizer.

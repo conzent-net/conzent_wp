@@ -2,6 +2,16 @@ const consentType = {
     gdpr: 'optin',
     ccpa: 'optout',
 };
+// The WP Consent API answers "yes" to every wp_has_consent() call while no
+// consent type is set. So the type is set as soon as this file runs, not with
+// the visitor's first choice: a page view before a choice, and every page view
+// after one, needs it too. Unknown laws count as opt-in, the stricter answer.
+const _cnzWpType = (law) => {
+    const type = consentType[law] || 'optin';
+    if (window.wp_consent_type === type) return;
+    window.wp_consent_type = type;
+    document.dispatchEvent(new CustomEvent('wp_consent_type_defined'));
+};
 const categoryMap = {
     functional: 'preferences',
     analytics: ['statistics','statistics-anonymous'],
@@ -9,7 +19,6 @@ const categoryMap = {
     marketing: 'marketing',
 };
 const gskEnabled = typeof _gcGsk !== 'undefined' && _gcGsk ? _gcGsk : false;
-var _cnz = window.conzent;
 
 const _accessConzentCookie = (name) => {
 	const conzent_cookies = document.cookie.split(";").reduce((acc, cookieString) => {
@@ -32,14 +41,16 @@ window._getCnzConsent = function () {
     };
 		
     try {
-        cookieConsent.activeLaw = _cnz._Store._bannerConfig.default_laws;
+        // Read here, not once at load: the consent script may arrive after this file.
+        const cnz = window.conzent;
+        cookieConsent.activeLaw = cnz._Store._bannerConfig.default_laws;
         cookieConsent.categories.forEach(category => {
               cookieConsent.categories[category] = _checkCookieCat(category) === "yes";   
          });
   
         cookieConsent.isUserActionCompleted = _consentExists("conzentConsent");
         cookieConsent.consentID = _accessConzentCookie("conzent_id") || "";
-        cookieConsent.languageCode = _cnz._Store._bannerConfig.currentLang || "";
+        cookieConsent.languageCode = cnz._Store._bannerConfig.currentLang || "";
     } catch (e) {}
     return cookieConsent;
 };
@@ -69,37 +80,72 @@ function _checkCookieCat(field){
 	 return "";
 
 }
-document.addEventListener("conzentck_consent_update", function () {
-    
+document.addEventListener("conzentck_consent_update", function (e) {
+
     const consentData = _getCnzConsent();
     const categories = consentData.categories;
-    
-    if ((consentData.isUserActionCompleted === false) && gskEnabled && !Object.values(categories).slice(1).includes(true)) {
+    // The browser's opt-out signal (Global Privacy Control) stores no choice,
+    // so what it leaves on comes with the event, not from the cookie.
+    const signal = e && e.detail && e.detail.gpc === true ? e.detail : null;
+
+    if (signal) {
+        Object.keys(categoryMap).forEach((key) => {
+            categories[key] = signal[key === 'marketing' ? 'advertisement' : key] === true;
+        });
+    }
+
+    if (!signal && (consentData.isUserActionCompleted === false) && gskEnabled && !Object.values(categories).slice(1).includes(true)) {
         return;
     }
-    window.wp_consent_type = consentData.activeLaw ? consentType[consentData.activeLaw] : 'optin';
-    let event = new CustomEvent('wp_consent_type_defined');
-    document.dispatchEvent( event );
-    Object.entries(categories).forEach(([key, value]) => {
-        if (!(key in categoryMap))
-            return;
-        setConsentStatus(key, value ? 'allow' : 'deny');
-        
-    });
-    function setConsentStatus(key, status) {
-        
-		if (typeof wp_set_consent === 'function'){
-			if (Array.isArray(categoryMap[key])) {
-				categoryMap[key].forEach(el => {
-					wp_set_consent(el, status);
-				});
-			} else {
-				wp_set_consent(categoryMap[key], status);
-			}
-		}
-		
-    }
+    _cnzWpType(consentData.activeLaw);
+    _cnzWpCategories(categories);
 });
+
+function _cnzWpCategories(categories) {
+    if (typeof wp_set_consent !== 'function') return;
+    Object.entries(categoryMap).forEach(([key, target]) => {
+        const status = categories[key] === true ? 'allow' : 'deny';
+        [].concat(target).forEach((el) => wp_set_consent(el, status));
+    });
+}
+
+// A page view without a click: tell the WP Consent API what already holds. A
+// stored choice is passed on again (it may date from before this plugin, or
+// from another site that shares it), and so is consent granted because the
+// banner is not shown to this visitor. While the visitor has yet to choose,
+// nothing is written: the consent type alone answers "no" on an opt-in site.
+function _cnzWpPageLoad(triesLeft) {
+    const api = window.Conzent;
+    const ready = api && typeof api.getConsent === 'function' && window.conzent && window.conzent._Store;
+    if (ready) {
+        const consentData = _getCnzConsent();
+        _cnzWpType(consentData.activeLaw);
+        if (consentData.isUserActionCompleted) {
+            _cnzWpCategories(consentData.categories);
+            return;
+        }
+        const now = api.getConsent();
+        if (Object.keys(categoryMap).some((key) => now[key] === true)) {
+            _cnzWpCategories(now);
+            return;
+        }
+    }
+    // The consent script, or its answer on the visitor's country, may come late.
+    if (triesLeft > 0) {
+        setTimeout(() => _cnzWpPageLoad(triesLeft - 1), 500);
+    }
+}
+
+// Only where the consent script is on the page: without it nobody could ever
+// give the consent that an opt-in type asks for.
+if (document.querySelector('script[data-key][src*="/c/consent.js"]')) {
+    _cnzWpType('');
+    if (document.readyState === 'complete') {
+        _cnzWpPageLoad(20);
+    } else {
+        window.addEventListener('load', () => _cnzWpPageLoad(20));
+    }
+}
 
 window.addEventListener("load", function() {
 	var conzent_id = _accessConzentCookie('conzent_id');
